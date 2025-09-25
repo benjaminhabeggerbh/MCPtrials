@@ -3,6 +3,7 @@
 Quick demo showing different quotes from our collection.
 """
 from quotes_backend import QuotesBackend
+from pathlib import Path
 import random
 
 def demo_quotes():
@@ -42,7 +43,7 @@ def demo_quotes():
     print('   {')
     print('     "quote-server": {')
     print('       "command": "python",')
-    print(f'       "args": ["/home/ben/Documents/HackerSpaceBielBienne/MCPtrials/run_server.py"]')
+    print(f'       "args": ["{Path(__file__).parent.absolute() / "run_server.py"}"]')
     print('     }')
     print('   }')
 

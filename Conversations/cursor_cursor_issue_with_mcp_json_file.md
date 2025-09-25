@@ -36,7 +36,7 @@ The correct format should have an `mcpServers` object that specifies how to run 
   "mcpServers": {
     "quote-server": {
       "command": "python3",
-      "args": ["/home/ben/Documents/HackerSpaceBielBienne/MCPtrials/run_server.py"],
+      "args": ["/absolute/path/to/your/MCPtrials/run_server.py"],
       "env": {}
     }
   }

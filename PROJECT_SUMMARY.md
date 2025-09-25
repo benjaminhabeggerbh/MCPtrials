@@ -7,7 +7,7 @@ This project implements a complete MCP (Model Context Protocol) server that prov
 ## 📁 Project Structure
 
 ```
-/home/ben/Documents/HackerSpaceBielBienne/MCPtrials/
+MCPtrials/
 ├── quotes_backend.py      # Backend with 20 curated quotes
 ├── mcp_quote_server.py    # Main MCP server implementation
 ├── run_server.py          # Convenient server runner with logging

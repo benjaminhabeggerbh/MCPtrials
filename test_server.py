@@ -4,6 +4,7 @@ Simple test script to verify MCP server functionality.
 """
 import asyncio
 import sys
+from pathlib import Path
 from mcp_quote_server import QuoteMCPServer
 
 
@@ -58,7 +59,7 @@ async def main():
         print("\nExample client configuration:")
         print('  "quote-server": {')
         print('    "command": "python",')
-        print(f'    "args": ["{sys.path[0]}/run_server.py"]')
+        print(f'    "args": ["{Path(__file__).parent.absolute() / "run_server.py"}"]')
         print('  }')
     else:
         print("\n❌ Tests failed - please check the implementation")

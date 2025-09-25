@@ -19,6 +19,43 @@ Welcome to your first Model Context Protocol (MCP) server example! This project 
 
 **Perfect for:** Beginners to experts learning MCP fundamentals
 
+## 🚀 Quick Start Guide
+
+### Prerequisites
+- Python 3.8+
+- Cursor IDE (or another MCP-compatible client)
+
+### Step 1: Install Dependencies
+```bash
+# Clone or download this project
+cd MCPtrials
+
+# Install required packages
+pip install -r requirements.txt
+```
+
+### Step 1.5: One-Click Setup (Recommended for New Users)
+For the quickest setup experience, run our automated setup script:
+
+```bash
+# Automatic setup - configures Cursor MCP integration
+./setup_cursor_mcp.sh
+```
+
+**What this script does:**
+- ✅ Finds your Cursor configuration directory automatically  
+- ✅ Backs up any existing MCP configuration
+- ✅ Adds the quote-server with the correct absolute path
+- ✅ Merges with existing MCP servers (won't overwrite)
+- ✅ Tests the server functionality (optional)
+
+**After running the script:**
+1. Restart Cursor IDE completely
+2. Test by asking: *"What's the quote of the day?"*
+
+**Skip to "Testing" below if you used the automatic setup!**
+
+
 ## 🤔 What is MCP and Why Do We Need It?
 
 **Model Context Protocol (MCP)** is an open standard that enables AI assistants to securely connect to external tools, databases, and services. Think of it as a universal adapter that lets your AI assistant:
@@ -60,21 +97,6 @@ Understanding MCP requires knowing its three main components:
 2. **MCP Server** (`mcp_quote_server.py`): Translates between MCP protocol and your tool
 3. **Actual Tool** (`quotes_backend.py`): Your business logic/functionality
 
-## 🚀 Quick Start Guide
-
-### Prerequisites
-- Python 3.8+
-- Cursor IDE (or another MCP-compatible client)
-
-### Step 1: Install Dependencies
-```bash
-# Clone or download this project
-cd MCPtrials
-
-# Install required packages
-pip install -r requirements.txt
-```
-
 ## Usage
 
 ### Step 2: Test the Server
@@ -88,24 +110,29 @@ python test_server.py
 
 ### Step 3: Integrate with Cursor
 
+#### 🚀 **Quick Setup (Recommended)**
+```bash
+# Automatic setup - detects your system and configures Cursor
+./setup_cursor_mcp.sh
+```
+
+This script automatically:
+- Detects your OS and Cursor config location
+- Backs up existing configuration  
+- Adds the quote server with the correct path
+- Tests the server (optional)
+
+#### 📝 **Manual Setup (Alternative)**
 1. **Find your Cursor MCP config file:**
    - **Linux/Mac**: `~/.cursor/mcp.json`  
    - **Windows**: `%APPDATA%\Cursor\mcp.json`
 
-2. **Create or update the config file:**
-```json
-{
-  "mcpServers": {
-    "quote-server": {
-      "command": "python3",
-      "args": ["/ABSOLUTE/PATH/TO/MCPtrials/run_server.py"],
-      "env": {}
-    }
-  }
-}
+2. **Get your system-specific config:**
+```bash
+python get_portable_path.py
 ```
 
-⚠️ **Important**: Use the absolute path to `run_server.py` in your system!
+3. **Copy the generated config to your MCP file**
 
 3. **Restart Cursor** and test:
    - Ask: *"What's the quote of the day?"*
