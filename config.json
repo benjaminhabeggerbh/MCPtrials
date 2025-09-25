@@ -1,0 +1,25 @@
+{
+  "server": {
+    "name": "quote-server",
+    "version": "1.0.0",
+    "description": "Random Quote MCP Server - Provides access to funny, safe quotes",
+    "protocol_version": "2024-11-05"
+  },
+  "quotes": {
+    "total_count": 20,
+    "categories": [
+      "programming",
+      "life", 
+      "wisdom",
+      "motivation",
+      "work",
+      "humor",
+      "technology"
+    ],
+    "daily_quote_seed_strategy": "date-based"
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  }
+}

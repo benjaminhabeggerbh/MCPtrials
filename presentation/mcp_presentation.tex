@@ -1,0 +1,827 @@
+\documentclass[aspectratio=169]{beamer}
+
+% Theme
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+% \usepackage{fontawesome} % Commented out - not available on all systems
+
+% Title page
+\title[MCP Introduction]{Model Context Protocol (MCP)}
+\subtitle{Connecting AI Assistants to Custom Tools}
+\author{HackerSpace Biel/Bienne}
+\institute{Hackathon Workshop}
+\date{\today}
+
+% Code style
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    keywordstyle=\color{blue},
+    stringstyle=\color{red},
+    commentstyle=\color{green!50!black},
+    language=Python
+}
+
+% Custom commands
+\newcommand{\mcp}{\textbf{MCP}}
+\newcommand{\llm}{\textbf{LLM}}
+
+\begin{document}
+
+% Title slide
+\begin{frame}
+\titlepage
+\end{frame}
+
+% Outline
+\begin{frame}{Outline}
+\tableofcontents
+\end{frame}
+
+% Section 1: What is MCP?
+\section{What is MCP and Why Do We Need It?}
+
+\begin{frame}{The Problem: Isolated AI Assistants}
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+    % AI Assistant
+    \draw[fill=blue!20] (0,0) rectangle (3,2);
+    \node[align=center] at (1.5,1) {\textbf{AI Assistant}\\(ChatGPT, Claude)};
+    
+    % Barriers
+    \draw[thick, red] (4,0) -- (4,2);
+    \draw[thick, red] (5,0) -- (5,2);
+    
+    % External tools
+    \draw[fill=green!20] (6,0.5) rectangle (8,1.5);
+    \node at (7,1) {Database};
+    
+    \draw[fill=yellow!20] (9,0.5) rectangle (11,1.5);
+    \node at (10,1) {API};
+    
+    \draw[fill=orange!20] (6,2.5) rectangle (8,3.5);
+    \node at (7,3) {Files};
+    
+    \draw[fill=purple!20] (9,2.5) rectangle (11,3.5);
+    \node at (10,3) {Tools};
+    
+    \node[red, font=\Large] at (4.5,4) {\textbf{ISOLATED}};
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+    \item AI assistants can't access your custom tools
+    \item No standardized way to extend capabilities
+    \item Each system has different integration methods
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The Solution: Model Context Protocol}
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+    % AI Assistant
+    \draw[fill=blue!20] (0,0) rectangle (3,2);
+    \node[align=center] at (1.5,1) {\textbf{AI Assistant}\\(Cursor, Claude)};
+    
+    % MCP Bridge
+    \draw[fill=cyan!20] (4,0) rectangle (6,2);
+    \node[align=center] at (5,1) {\textbf{MCP}\\Protocol};
+    
+    % External tools
+    \draw[fill=green!20] (7,0.5) rectangle (9,1.5);
+    \node at (8,1) {Database};
+    
+    \draw[fill=yellow!20] (10,0.5) rectangle (12,1.5);
+    \node at (11,1) {API};
+    
+    \draw[fill=orange!20] (7,2.5) rectangle (9,3.5);
+    \node at (8,3) {Files};
+    
+    \draw[fill=purple!20] (10,2.5) rectangle (12,3.5);
+    \node at (11,3) {Tools};
+    
+    % Arrows
+    \draw[thick, green, ->] (3,1) -- (4,1);
+    \draw[thick, green, ->] (6,1) -- (7,1);
+    \draw[thick, green, ->] (6,1.2) -- (10,1.2);
+    \draw[thick, green, ->] (6,1.5) -- (7,3);
+    \draw[thick, green, ->] (6,1.8) -- (10,3);
+    
+    \node[green, font=\Large] at (5,4) {\textbf{CONNECTED}};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Model Context Protocol (MCP)} is an open standard that enables AI assistants to securely connect to external tools and data sources.
+\end{frame}
+
+\begin{frame}{Why MCP Matters}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+    \textbf{For Developers:}
+    \begin{itemize}
+        \item $\langle$/$\rangle$ Build once, use everywhere
+        \item $\triangleright$ Built-in security model
+        \item $\uparrow$ Easy to implement
+        \item $\circ$ Standardized interface
+    \end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+    \textbf{For Users:}
+    \begin{itemize}
+        \item $+$ Extend AI capabilities
+        \item $\square$ Access live data
+        \item $\triangleright$ Use custom tools
+        \item $\leftrightarrow$ Consistent experience
+    \end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{1em}
+\textbf{Real-world examples:}
+\begin{itemize}
+    \item "Check my database for recent orders"
+    \item "Get weather from my local weather station"  
+    \item "Run my custom analysis script"
+    \item "Update my project management tool"
+\end{itemize}
+\end{frame}
+
+% Section 2: MCP Components
+\section{MCP Architecture: The Three Components}
+
+\begin{frame}{MCP Components Overview}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+    % Client
+    \draw[fill=blue!20, thick] (0,3) rectangle (3,5);
+    \node[align=center] at (1.5,4) {\textbf{MCP Client}\\(Cursor, Claude)\\Wants to use tools};
+    
+    % Server
+    \draw[fill=green!20, thick] (5,3) rectangle (8,5);
+    \node[align=center] at (6.5,4) {\textbf{MCP Server}\\(Your Project)\\Protocol translator};
+    
+    % Tool
+    \draw[fill=orange!20, thick] (10,3) rectangle (13,5);
+    \node[align=center] at (11.5,4) {\textbf{Actual Tool}\\(Business Logic)\\Does the real work};
+    
+    % Arrows with labels
+    \draw[thick, <->] (3,4) -- (5,4);
+    \node[above] at (4,4.2) {MCP Protocol};
+    
+    \draw[thick, <->] (8,4) -- (10,4);
+    \node[above] at (9,4.2) {Function Calls};
+    
+    % Descriptions
+    \node[align=center] at (1.5,2) {\footnotesize Discovers tools\\Makes requests\\Shows results};
+    \node[align=center] at (6.5,2) {\footnotesize Exposes tools\\Handles protocol\\Validates requests};
+    \node[align=center] at (11.5,2) {\footnotesize Quote database\\Weather API\\File system};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]{Component 1: MCP Client}
+\textbf{The AI Assistant that wants to use your tools}
+
+\begin{itemize}
+    \item \textbf{Examples:} Cursor IDE, Claude Desktop, Custom apps
+    \item \textbf{Responsibilities:}
+    \begin{itemize}
+        \item Discover available tools from servers
+        \item Present tool capabilities to users
+        \item Send tool requests via MCP protocol
+        \item Display results to users
+    \end{itemize}
+    \item \textbf{User Experience:}
+\end{itemize}
+
+\begin{lstlisting}[language=bash]
+User: "What's today's quote?"
+Client: Discovers quote server has get_quote_of_the_day tool
+Client: Calls tool via MCP
+Client: Shows quote to user
+\end{lstlisting}
+
+\textbf{Key Point:} The client doesn't know about your business logic - it just knows how to call tools through MCP.
+\end{frame}
+
+\begin{frame}[fragile]{Component 2: MCP Server}
+\textbf{The bridge between MCP protocol and your actual tools}
+
+\begin{columns}
+\begin{column}{0.6\textwidth}
+\textbf{Responsibilities:}
+\begin{itemize}
+    \item Implement MCP protocol
+    \item Expose tool schemas
+    \item Handle tool requests
+    \item Return structured responses
+    \item Manage security/permissions
+\end{itemize}
+\end{column}
+\begin{column}{0.4\textwidth}
+\textbf{Our Example:}\\
+\texttt{mcp\_quote\_server.py}
+\begin{itemize}
+    \item Exposes 4 tools
+    \item Validates requests  
+    \item Calls quote backend
+    \item Returns formatted JSON
+\end{itemize}
+\end{column}
+\end{columns}
+
+\begin{lstlisting}[language=Python]
+@server.call_tool()
+async def get_random_quote(category: str = None):
+    # MCP Server translates request
+    result = quotes_backend.get_random_quote(category)  
+    # Calls actual tool
+    return [TextContent(type="text", text=result)]
+    # Returns MCP response
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Component 3: Actual Tool}
+\textbf{Your business logic that does the real work}
+
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\textbf{Characteristics:}
+\begin{itemize}
+    \item Contains your core logic
+    \item Independent of MCP
+    \item Can be used standalone
+    \item Easier to test and maintain
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{Our Example:}\\
+\texttt{quotes\_backend.py}
+\begin{itemize}
+    \item Stores 20 quotes
+    \item Implements categories
+    \item Generates daily quotes
+    \item Returns formatted strings
+\end{itemize}
+\end{column}
+\end{columns}
+
+\begin{lstlisting}[language=Python]
+class QuotesBackend:
+    def get_random_quote(self, category=None):
+        # Pure business logic
+        quotes = self.quotes
+        if category:
+            quotes = [q for q in quotes if q['category'] == category]
+        return random.choice(quotes)
+\end{lstlisting}
+
+\textbf{Key Point:} Separation of concerns makes your code cleaner and more maintainable.
+\end{frame}
+
+% Section 3: Integration with Cursor
+\section{Integration with Cursor IDE}
+
+\begin{frame}[fragile]{Cursor Integration Overview}
+\textbf{Cursor} has built-in MCP support for extending AI capabilities.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+    % User
+    \draw[fill=blue!10] (0,0) rectangle (2,1.5);
+    \node at (1,0.75) {User};
+    
+    % Cursor
+    \draw[fill=purple!20] (3,0) rectangle (6,1.5);
+    \node at (4.5,0.75) {Cursor IDE};
+    
+    % MCP Config
+    \draw[fill=yellow!20] (3,2) rectangle (6,3);
+    \node at (4.5,2.5) {\texttt{mcp.json}};
+    
+    % Your Server
+    \draw[fill=green!20] (8,0) rectangle (11,1.5);
+    \node at (9.5,0.75) {Quote Server};
+    
+    % Arrows
+    \draw[->] (2,0.75) -- (3,0.75);
+    \draw[->] (4.5,2) -- (4.5,1.5);
+    \draw[->] (6,0.75) -- (8,0.75);
+    
+    % Labels
+    \node[above] at (2.5,0.9) {Chat};
+    \node[right] at (6.2,2.2) {Configures};
+    \node[above] at (7,0.9) {MCP};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Steps:}
+\begin{enumerate}
+    \item Create MCP configuration file
+    \item Point to your server executable
+    \item Restart Cursor
+    \item Start using tools naturally in chat
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Step 1: Create MCP Configuration}
+\textbf{Location:}
+\begin{itemize}
+    \item \textbf{Linux/Mac:} \texttt{\~{}/.cursor/mcp.json}
+    \item \textbf{Windows:} \texttt{\%APPDATA\%\textbackslash Cursor\textbackslash mcp.json}
+\end{itemize}
+
+\textbf{Content:}
+\begin{lstlisting}[language=json]
+{
+  "mcpServers": {
+    "quote-server": {
+      "command": "python3",
+      "args": ["/absolute/path/to/run_server.py"],
+      "env": {}
+    }
+  }
+}
+\end{lstlisting}
+
+\begin{alertblock}{Important}
+\begin{itemize}
+    \item Use \textbf{absolute paths} - relative paths won't work
+    \item Check that \texttt{python3} is in your PATH
+    \item On Windows, you may need \texttt{python} instead of \texttt{python3}
+\end{itemize}
+\end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{Step 2: Test the Integration}
+\textbf{Restart Cursor completely}, then try these commands:
+
+\begin{lstlisting}[language=bash]
+# Natural language requests:
+"What's the quote of the day?"
+"Give me a random programming quote"  
+"Show me all available quote categories"
+"Get statistics about the quote collection"
+\end{lstlisting}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.7]
+    % Flow
+    \node[draw, fill=blue!10] at (0,0) {User types request};
+    \node[draw, fill=purple!10] at (0,-1.5) {Cursor processes with AI};
+    \node[draw, fill=green!10] at (0,-3) {AI calls MCP tool};
+    \node[draw, fill=yellow!10] at (0,-4.5) {Server returns result};
+    \node[draw, fill=orange!10] at (0,-6) {Cursor shows response};
+    
+    % Arrows
+    \draw[->] (0,-0.3) -- (0,-1.2);
+    \draw[->] (0,-1.8) -- (0,-2.7);
+    \draw[->] (0,-3.3) -- (0,-4.2);
+    \draw[->] (0,-4.8) -- (0,-5.7);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Troubleshooting Cursor Integration}
+\begin{block}{Common Issues}
+\textbf{❌ "Invalid config: mcpServers must be an object"}
+\begin{itemize}
+    \item Check JSON syntax (use a validator)
+    \item Ensure \texttt{mcpServers} is the root object
+\end{itemize}
+
+\textbf{❌ "Tools not appearing"}
+\begin{itemize}
+    \item Restart Cursor completely
+    \item Check absolute paths in config
+    \item Test server manually: \texttt{python run\_server.py}
+\end{itemize}
+
+\textbf{❌ "Permission denied"}
+\begin{itemize}
+    \item Verify Python is in PATH
+    \item Check file permissions
+    \item Try \texttt{python} instead of \texttt{python3} on Windows
+\end{itemize}
+\end{block}
+
+\textbf{Debug tip:} Run server with logging: \texttt{python run\_server.py 2> debug.log}
+\end{frame}
+
+% Section 4: Integration with Ollama
+\section{Integration with Ollama}
+
+\begin{frame}{Ollama + MCP: Current State}
+\begin{center}
+\begin{tikzpicture}
+    % Ollama
+    \draw[fill=blue!20] (0,0) rectangle (3,2);
+    \node[align=center] at (1.5,1) {\textbf{Ollama}\\Local LLM};
+    
+    % Question mark
+    \node[font=\Huge, red] at (4.5,1) {?};
+    
+    % MCP
+    \draw[fill=green!20] (6,0) rectangle (9,2);
+    \node[align=center] at (7.5,1) {\textbf{MCP}\\Tools};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Current Status:}
+\begin{itemize}
+    \item Ollama doesn't have \textbf{direct} MCP support yet
+    \item But you can connect them through intermediate tools!
+\end{itemize}
+
+\begin{alertblock}{Good News}
+The MCP ecosystem is rapidly growing. Several projects are building MCP bridges for Ollama.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{Ollama Integration Options}
+\textbf{Option 1: Continue.dev (VS Code Extension)}
+\begin{lstlisting}[language=json]
+// settings.json in VS Code
+{
+  "continue.mcp": {
+    "servers": {
+      "quote-server": {
+        "command": "python3",
+        "args": ["/path/to/run_server.py"]
+      }
+    }
+  }
+}
+\end{lstlisting}
+
+\textbf{Option 2: Open WebUI}
+\begin{itemize}
+    \item Web interface for Ollama
+    \item Plugin system supports MCP
+    \item Install MCP plugin and configure servers
+\end{itemize}
+
+\textbf{Option 3: Custom Bridge}
+\begin{itemize}
+    \item Use Ollama's API to create your own MCP client
+    \item Connect Ollama responses to MCP tool calls
+    \item More control but requires more development
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Building a Simple Ollama Bridge}
+\textbf{Basic concept for connecting Ollama to MCP:}
+
+\begin{lstlisting}[language=Python]
+import ollama
+import subprocess
+import json
+
+def call_mcp_tool(tool_name, params):
+    # Call your MCP server
+    result = subprocess.run([
+        "python3", "run_server.py", 
+        "--tool", tool_name,
+        "--params", json.dumps(params)
+    ], capture_output=True, text=True)
+    return result.stdout
+
+def chat_with_tools(prompt):
+    # Get response from Ollama
+    response = ollama.chat(model='llama2', messages=[
+        {'role': 'user', 'content': prompt}
+    ])
+    
+    # Parse if tool call needed (requires custom logic)
+    if "quote" in prompt.lower():
+        quote = call_mcp_tool("get_random_quote", {})
+        return f"{response['message']['content']}\n\nHere's a quote: {quote}"
+    
+    return response['message']['content']
+\end{lstlisting}
+
+\textbf{Note:} This is a simplified example. Real implementation needs proper tool detection and parsing.
+\end{frame}
+
+% Section 5: What LLMs Need for MCP
+\section{What LLMs Need for MCP Tool Calling}
+
+\begin{frame}{LLM Requirements for Tool Calling}
+\textbf{For an LLM to successfully use MCP tools, it needs:}
+
+\begin{enumerate}
+    \item \textbf{Tool Discovery} - What tools are available?
+    \item \textbf{Schema Awareness} - How to call each tool?
+    \item \textbf{Context Management} - Remember conversation state
+    \item \textbf{Error Handling} - Deal with failures gracefully
+    \item \textbf{Security} - Respect permissions and limits
+\end{enumerate}
+
+\vspace{1em}
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+    \node[draw, circle, fill=blue!20] at (0,0) {LLM};
+    \node[draw, fill=green!20] at (3,1) {Tool Schema};
+    \node[draw, fill=yellow!20] at (3,0) {Tool Call};
+    \node[draw, fill=orange!20] at (3,-1) {Result};
+    
+    \draw[->] (0.5,0.3) -- (2.5,0.8);
+    \draw[->] (0.5,0) -- (2.5,0);
+    \draw[->] (2.5,-0.8) -- (0.5,-0.3);
+    
+    \node[above right] at (1.2,0.5) {\footnotesize Discover};
+    \node[above] at (1.5,0.2) {\footnotesize Execute};  
+    \node[below] at (1.2,-0.5) {\footnotesize Process};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]{1. Tool Discovery}
+\textbf{The LLM needs to know what tools exist and what they do.}
+
+MCP servers expose this through the \texttt{list\_tools} method:
+
+\begin{lstlisting}[language=json]
+{
+  "tools": [
+    {
+      "name": "get_random_quote",
+      "description": "Get a random quote, optionally filtered by category",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string", 
+            "description": "Quote category (optional)"
+          }
+        }
+      }
+    }
+  ]
+}
+\end{lstlisting}
+
+\textbf{The LLM uses this to understand:}
+\begin{itemize}
+    \item Tool name and purpose
+    \item Required vs optional parameters  
+    \item Parameter types and constraints
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{2. Schema Awareness}
+\textbf{The LLM must call tools with correct parameters.}
+
+\textbf{Example: User says "Give me a programming quote"}
+
+\begin{lstlisting}[language=json]
+// LLM analyzes request and generates:
+{
+  "name": "get_random_quote",
+  "arguments": {
+    "category": "programming"
+  }
+}
+\end{lstlisting}
+
+\textbf{Schema validation ensures:}
+\begin{itemize}
+    \item Parameter types are correct (\texttt{string}, not \texttt{int})
+    \item Required parameters are provided
+    \item Values are within acceptable ranges
+    \item No extra/unknown parameters
+\end{itemize}
+
+\textbf{Bad Example:}
+\begin{lstlisting}[language=json]
+// This would fail validation:
+{"name": "get_random_quote", "arguments": {"category": 123}}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{3. Context Management}
+\textbf{LLMs need to maintain conversation state across tool calls.}
+
+\textbf{Example conversation:}
+\begin{enumerate}
+    \item User: "Get me a quote about programming"
+    \item LLM: Calls \texttt{get\_random\_quote(category="programming")}
+    \item Server: Returns programming quote
+    \item User: "Get another one from the same category"
+    \item LLM: Remembers context, calls same tool with same category
+\end{enumerate}
+
+\vspace{1em}
+\textbf{Context challenges:}
+\begin{itemize}
+    \item Remember previous tool calls and results
+    \item Understand references like "same category", "that file", "the previous result"
+    \item Chain tool calls when needed
+    \item Maintain state across long conversations
+\end{itemize}
+
+\textbf{Advanced:} Some tools may return session IDs or state tokens that need to be preserved for subsequent calls.
+\end{frame}
+
+\begin{frame}[fragile]{4. Error Handling}
+\textbf{Tools can fail - LLMs must handle errors gracefully.}
+
+\textbf{Common error scenarios:}
+\begin{lstlisting}[language=json]
+// Tool not found
+{"error": "Unknown tool: get_quote_by_id"}
+
+// Invalid parameters  
+{"error": "category 'invalid' not found"}
+
+// Server error
+{"error": "Quote database temporarily unavailable"}
+
+// Permission denied
+{"error": "User not authorized for premium quotes"}
+\end{lstlisting}
+
+\textbf{Good LLM error handling:}
+\begin{itemize}
+    \item Parse error messages and explain to user
+    \item Suggest alternatives or corrections
+    \item Retry with different parameters if appropriate
+    \item Fall back to other tools or general knowledge
+\end{itemize}
+
+\textbf{Example:} "I couldn't find quotes in the 'sports' category. Available categories are: programming, life, wisdom, motivation, work, humor, technology."
+\end{frame}
+
+\begin{frame}{5. Security and Permissions}
+\textbf{MCP includes built-in security features that LLMs must respect.}
+
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\textbf{Permission Types:}
+\begin{itemize}
+    \item Tool access rights
+    \item Parameter restrictions  
+    \item Rate limiting
+    \item Resource quotas
+    \item User authentication
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\textbf{LLM Responsibilities:}
+\begin{itemize}
+    \item Check permissions before calls
+    \item Handle permission errors
+    \item Respect rate limits
+    \item Not expose sensitive info
+    \item Ask for user consent
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{1em}
+\textbf{Security Best Practices:}
+\begin{itemize}
+    \item Never expose API keys or credentials
+    \item Validate all user inputs before tool calls  
+    \item Implement proper authentication flows
+    \item Log tool usage for audit purposes
+    \item Use principle of least privilege
+\end{itemize}
+\end{frame}
+
+% Section 6: Hands-on Demo
+\section{Hands-on: Building Your First MCP Tool}
+
+\begin{frame}[fragile]{Demo: Let's Build Together!}
+\textbf{We'll extend our quote server with a new tool: \texttt{search\_quotes}}
+
+\begin{lstlisting}[language=Python]
+@server.call_tool()
+async def search_quotes(search_term: str):
+    """Search for quotes containing specific text"""
+    results = quotes_backend.search_quotes(search_term)
+    return [TextContent(type="text", text=results)]
+\end{lstlisting}
+
+\textbf{Your turn to try:}
+\begin{enumerate}
+    \item Add the method to \texttt{quotes\_backend.py}
+    \item Implement text search functionality
+    \item Test with the MCP server
+    \item Try it in Cursor: "Search for quotes about 'coding'"
+\end{enumerate}
+
+\vspace{1em}
+\textbf{Challenge ideas:}
+\begin{itemize}
+    \item Add a weather tool
+    \item Create a simple calculator
+    \item Build a file search tool
+    \item Make a note-taking system
+\end{itemize}
+\end{frame}
+
+% Conclusion
+\section{Wrap-up and Next Steps}
+
+\begin{frame}{Key Takeaways}
+\begin{center}
+\Large\textbf{🎯 You now understand:}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{What MCP is:} A standard protocol for connecting AI to tools
+    \item \textbf{The 3 components:} Client, Server, and Actual Tool  
+    \item \textbf{Cursor integration:} Configure \texttt{mcp.json} and restart
+    \item \textbf{Ollama options:} Use bridges and wrappers
+    \item \textbf{LLM requirements:} Discovery, schema, context, errors, security
+\end{itemize}
+
+\vspace{1em}
+\begin{center}
+\begin{tikzpicture}
+    \node[draw, fill=green!20, font=\Large] at (0,0) {\textbf{Ready to build!}};
+    \draw[thick, green] (-2,-0.5) rectangle (2,0.5);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Next Steps for Hackathon}
+\textbf{🚀 Ready to hack? Try these ideas:}
+
+\begin{columns}
+\begin{column}{0.5\textwidth}
+    \textbf{Beginner Projects:}
+    \begin{itemize}
+        \item Extend the quote server
+        \item Build a simple calculator
+        \item Create a todo list tool
+        \item Make a random joke generator
+    \end{itemize}
+    
+    \textbf{Intermediate Projects:}
+    \begin{itemize}
+        \item Weather API integration
+        \item File system navigator
+        \item Database query tool
+        \item Code snippet manager
+    \end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+    \textbf{Advanced Projects:}
+    \begin{itemize}
+        \item Multi-tool workflows
+        \item Authentication systems
+        \item Real-time data streams
+        \item Custom Ollama bridge
+    \end{itemize}
+    
+    \textbf{Resources:}
+    \begin{itemize}
+        \item \texttt{README.md} in project
+        \item MCP specification docs
+        \item Python SDK examples
+        \item Community Discord
+    \end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{1em}
+\begin{center}
+\textbf{Remember:} Start simple, iterate quickly, and have fun! 🎉
+\end{center}
+\end{frame}
+
+\begin{frame}
+\begin{center}
+\Huge\textbf{Thank You!}
+
+\vspace{2em}
+\Large Questions \& Discussion
+
+\vspace{2em}
+\normalsize
+\textbf{Resources:}\\
+\texttt{github.com/your-repo/MCPtrials}\\
+\texttt{docs.cursor.com/context/mcp}\\
+\texttt{spec.modelcontextprotocol.io}
+
+\vspace{1em}
+\textbf{Happy Hacking! 🚀}
+\end{center}
+\end{frame}
+
+\end{document}
